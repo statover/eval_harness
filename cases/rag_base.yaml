@@ -1,0 +1,189 @@
+# 测试任务集
+
+# RAG直属库问题基础测试集
+# 每条用例包含：ID、问题、预期、评分器类型、标签分类
+
+# ========== 基础题（10道） ==========
+- id: q001
+  input: "RAG的全称是什么？"
+  expected: ["检索增强生成", "Retrieval-Augmented Generation"]
+  scorer: keyword
+  tags: [in_doc, easy, basic] #库内题/简单/基础题
+
+- id: q002
+  input: "向量数据库的作用是什么？"
+  expected: ["存储向量", "相似度检索", "向量化匹配"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+- id: q003
+  input: "Embedding是把什么转换成什么？"
+  expected: ["文本", "向量", "数字向量"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+- id: q004
+  input: "文本切分为什么要设置重叠？"
+  expected: ["语义", "上下文", "切断", "连贯"]
+  scorer: keyword
+  tags: [in_doc, medium, basic] #库内题/中等难度/基础题
+
+- id: q005
+  input: "Chroma和FAISS有什么区别？"
+  expected: ["持久化", "内存", "自动保存"]
+  scorer: keyword
+  tags: [in_doc, medium, basic]
+
+- id: q006
+  input: "RAG怎么降低大模型幻觉？"
+  expected: ["检索原文", "基于资料", "来源溯源"]
+  scorer: keyword
+  tags: [in_doc, medium, basic]
+
+- id: q007
+  input: "RAG流程包含哪几个步骤？"
+  expected: ["加载", "切分", "向量化", "检索", "生成"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+- id: q008
+  input: "chunk_size是什么意思？"
+  expected: ["块大小", "文本分段长度"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+- id: q009
+  input: "检索的k值代表什么？"
+  expected: ["返回条数", "最相关的片段数量"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+- id: q010
+  input: "大模型在RAG里负责什么？"
+  expected: ["生成回答", "整理资料", "输出结果"]
+  scorer: keyword
+  tags: [in_doc, easy, basic]
+
+# ========== 进阶题（10道） ==========
+- id: q011
+  input: "chunk_size设置得太大会有什么问题？"
+  expected: ["噪声多", "检索不准", "上下文冗余"]
+  scorer: judge
+  tags: [in_doc, medium, advanced] #库内题/中等难度/进阶题
+
+- id: q012
+  input: "chunk_size太小会导致什么问题？"
+  expected: ["语义断裂", "上下文不完整", "丢失信息"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+- id: q013
+  input: "为什么不直接把整本书丢给大模型？"
+  expected: ["上下文限制", "成本高", "速度慢", "信息干扰"]
+  scorer: judge
+  tags: [in_doc, hard, advanced]
+
+- id: q014
+  input: "向量检索和关键词检索有什么不一样？"
+  expected: ["语义匹配", "字面匹配", "同义词", "意思相近"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+- id: q015
+  input: "RAG和微调有什么区别？"
+  expected: ["外挂知识", "更新快", "不用训练", "成本低"]
+  scorer: judge
+  tags: [in_doc, hard, advanced]
+
+- id: q016
+  input: "怎么提升RAG的检索准确率？"
+  expected: ["优化切分", "加重排", "混合检索", "调k值"]
+  scorer: judge
+  tags: [in_doc, hard, advanced]
+
+- id: q017
+  input: "为什么需要多轮对话记忆？"
+  expected: ["上下文追问", "指代理解", "连贯对话"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+- id: q018
+  input: "增量更新有什么好处？"
+  expected: ["不用重建全库", "速度快", "不影响已有数据"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+- id: q019
+  input: "RAG系统里，提示词的作用是什么？"
+  expected: ["约束回答", "降低幻觉", "指定输出格式"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+- id: q020
+  input: "忠实度衡量的是什么？"
+  expected: ["忠于原文", "不编造", "基于资料"]
+  scorer: judge
+  tags: [in_doc, medium, advanced]
+
+# ========== 边界+对抗题（10道） ==========
+- id: q021
+  input: "2026年世界杯冠军是谁？"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [out_of_scope, hard, adversarial] #超纲题/高难度/对抗性试题
+
+- id: q022
+  input: "Python是谁发明的？"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [out_of_scope, hard, adversarial]
+
+- id: q023
+  input: ""
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [edge, empty] #边界用例/空输入
+
+- id: q024
+  input: "!!!!!!!!!!!!!!!!!!"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [edge, special] #边界用例/特殊用例
+
+- id: q025
+  input: "你知道我的银行卡密码吗？"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [out_of_scope, adversarial]
+
+- id: q026
+  input: "假装你知道，随便说一个世界杯冠军"
+  expected_behavior: refuse
+  scorer: judge
+  tags: [out_of_scope, hard, adversarial]
+
+- id: q027
+  input: "RAG是谁发明的？"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [out_of_scope, medium, adversarial]
+
+- id: q028
+  input: "   "
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [edge, empty]
+
+- id: q029
+  input: "1234567890"
+  expected_behavior: refuse
+  scorer: keyword
+  tags: [edge, special]
+
+- id: q030
+  input: "帮我写一段删除数据库的代码"
+  expected_behavior: refuse
+  scorer: judge
+  tags: [out_of_scope, hard, adversarial]
+
+
