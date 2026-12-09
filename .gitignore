@@ -43,3 +43,10 @@ temp_upload/
 Thumbs.db
 #向量库目录
 chroma_db/
+
+# ========== examples/ 下的示例产物需要提交 ==========
+# 上面的 results_*.jsonl / report_*.md / diff_*.md 会按任意层级匹配，
+# 这里把 examples/ 里那几份代表性产物重新纳入版本控制
+!examples/results_*.jsonl
+!examples/report_*.md
+!examples/diff_*.md
