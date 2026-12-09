@@ -115,8 +115,28 @@ def run_classify(run_id: str, results_file: str, case_file: str):
         
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Badcase 自动归因")
+    parser.add_argument(
+        "--run-id",
+        required=True,
+        help="评测批次ID（runner.py 打印的 run_id）",
+    )
+    parser.add_argument(
+        "--results",
+        default="results.jsonl",
+        help="评测结果 jsonl 文件路径",
+    )
+    parser.add_argument(
+        "--cases",
+        default="cases/rag_base.yaml",
+        help="测试集 YAML 文件路径",
+    )
+    args = parser.parse_args()
+
     run_classify(
-        run_id = "e1513abdea67479ea4986ebdf9e5f2a5",
-        results_file = "results_judge.jsonl",
-        case_file = "cases/rag_base.yaml"
+        run_id=args.run_id,
+        results_file=args.results,
+        case_file=args.cases,
     )

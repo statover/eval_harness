@@ -78,13 +78,14 @@ def compare_results(baseline_file: str, new_file: str) -> dict:
     #第三步：计算基础指标的变化量
     #变化量 = 新值 - 旧值，正数就是提升，负数就是下降
     basic_diff = {
-        "accuracy_diff": round(new_metrics["accuracy"] - base_metrics["accuracy"]),
+        "pass_count_diff": new_metrics["pass_count"] - base_metrics["pass_count"],
+        "accuracy_diff": round(new_metrics["accuracy"] - base_metrics["accuracy"], 1),
         "avg_score_diff": round(new_metrics["avg_score"] - base_metrics["avg_score"], 3),
         "avg_latency_diff": round(new_metrics["avg_latency"] - base_metrics["avg_latency"], 2)
     }
 
     #计算标签分组的准确率对比
-    base_tag = calc_basic_metrics(baseline)
+    base_tag = calc_tag_metrics(baseline)
     new_tag = calc_tag_metrics(new)
     # 合并所有标签，取并集，保证两边的标签都能对比到
     all_tags = set(base_tag.keys()) | set(new_tag.keys())
@@ -148,7 +149,7 @@ def generate_diff_report(diff_result: dict) -> str:
 | 指标 | 基线版本 | 新版本 | 变化量 |
 |------|----------|--------|--------|
 | 总用例数 | {diff_result['baseline_metrics']['total']} | {diff_result['new_metrics']['total']} | - |
-| 通过数 | {diff_result['baseline_metrics']['pass_count']} | {diff_result['new_metrics']['pass_count']} | {diff_result['basic_diff']['accuracy_diff']:+.1f}% |
+| 通过数 | {diff_result['baseline_metrics']['pass_count']} | {diff_result['new_metrics']['pass_count']} | {diff_result['basic_diff']['pass_count_diff']:+d} |
 | 准确率 | {diff_result['baseline_metrics']['accuracy']}% | {diff_result['new_metrics']['accuracy']}% | {diff_result['basic_diff']['accuracy_diff']:+.1f}% |
 | 平均得分 | {diff_result['baseline_metrics']['avg_score']} | {diff_result['new_metrics']['avg_score']} | {diff_result['basic_diff']['avg_score_diff']:+.3f} |
 | 平均耗时 | {diff_result['baseline_metrics']['avg_latency']}s | {diff_result['new_metrics']['avg_latency']}s | {diff_result['basic_diff']['avg_latency_diff']:+.2f}s |
@@ -157,29 +158,37 @@ def generate_diff_report(diff_result: dict) -> str:
 | 标签 | 基线版本 | 新版本 | 变化量 |
 |------|----------|--------|--------|
 """
-    for tag, data in diff_result["tag_diff"].items():
+    for tag, data in sorted(diff_result["tag_diff"].items()):
         report += f"| {tag} | {data['baseline']}% | {data['new']}% | {data['diff']:+.1f}% |\n"
 
-        #追加错题变化分析部分
-        report += f"""
+    #以下两段必须在循环外部追加，否则每个标签都会重复渲染一遍
+    report += f"""
 ## 三、错题变化分析
 - ✅ 优化后做对的题（变好）：{len(diff_result['improved'])} 道
-  - 题号：{', '.join(diff_result['improved']) if diff_result['improved'] else '无'}
+  - 题号：{', '.join(sorted(diff_result['improved'])) if diff_result['improved'] else '无'}
 - ❌ 优化后做错的题（变差）：{len(diff_result['degraded'])} 道
-  - 题号：{', '.join(diff_result['degraded']) if diff_result['degraded'] else '无'}
+  - 题号：{', '.join(sorted(diff_result['degraded'])) if diff_result['degraded'] else '无'}
 - ⚠️  两次都做错的题（顽固错题）：{len(diff_result['always_fail'])} 道
-  - 题号：{', '.join(diff_result['always_fail']) if diff_result['always_fail'] else '无'}
+  - 题号：{', '.join(sorted(diff_result['always_fail'])) if diff_result['always_fail'] else '无'}
 
 ## 四、优化结论
 """
     # 根据准确率变化自动生成简单结论
     acc_diff = diff_result["basic_diff"]["accuracy_diff"]
     if acc_diff > 0:
-        report += f"本次优化整体有效，准确率提升 {acc_diff:.1f} 个百分点，无明显退化题目。"
+        report += f"准确率提升 {acc_diff:.1f} 个百分点。"
     elif acc_diff < 0:
-        report += f"本次优化效果不佳，准确率下降 {abs(acc_diff):.1f} 个百分点，不建议保留该改动。"
+        report += f"准确率下降 {abs(acc_diff):.1f} 个百分点。"
     else:
-        report += "本次优化准确率无变化，需调整优化方向。"
+        report += "准确率无变化。"
+
+    # 口径提示：两次评测的评分标准必须一致，否则差值不代表效果变化
+    report += (
+        "\n\n> ⚠️ 可比性前提：只有两次评测使用同一评分口径（同样的评分器、同样的判对阈值）时，"
+        "上面的差值才代表「优化效果」。若其中一次调整过评分口径（例如关键词命中阈值从「命中即算对」"
+        "改为「覆盖率≥50% 才算对」），通过率下降属于**回归基线重设**，不等于效果退化，"
+        "必须在同口径下重跑一次才能判断优劣。"
+    )
 
     return report
 
